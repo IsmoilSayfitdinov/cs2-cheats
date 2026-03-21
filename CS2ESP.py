@@ -326,6 +326,8 @@ def main():
 
     glfw.init()
     glfw.window_hint(glfw.TRANSPARENT_FRAMEBUFFER, glfw.TRUE)
+    glfw.window_hint(glfw.DECORATED, glfw.FALSE)
+    glfw.window_hint(glfw.FLOATING, glfw.TRUE)
     window = glfw.create_window(WINDOW_WIDTH, WINDOW_HEIGHT, "overlay", None, None)
 
     hwnd = glfw.get_win32_window(window)
@@ -334,8 +336,9 @@ def main():
     win32gui.SetWindowLong(hwnd, win32con.GWL_STYLE, style)
     ex_style = win32con.WS_EX_TRANSPARENT | win32con.WS_EX_LAYERED
     win32gui.SetWindowLong(hwnd, win32con.GWL_EXSTYLE, ex_style)
-    win32gui.SetWindowPos(hwnd, win32con.HWND_TOPMOST, -2, -2, 0, 0,
-                          win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE)
+    win32gui.SetLayeredWindowAttributes(hwnd, 0, 255, win32con.LWA_ALPHA)
+    win32gui.SetWindowPos(hwnd, win32con.HWND_TOPMOST, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT,
+                          win32con.SWP_NOACTIVATE)
 
     glfw.make_context_current(window)
     imgui.create_context()
@@ -437,6 +440,8 @@ def main():
 
         gl.glClearColor(0, 0, 0, 0)
         gl.glClear(gl.GL_COLOR_BUFFER_BIT)
+        gl.glEnable(gl.GL_BLEND)
+        gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
         imgui.render()
         impl.render(imgui.get_draw_data())
         glfw.swap_buffers(window)
